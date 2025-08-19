@@ -1,229 +1,542 @@
-* {
-  box-sizing: border-box;
-}
-
+/* Body with red-blue-white gradient */
 body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
-  font-family: 'Segoe UI', sans-serif;
-  background: linear-gradient(135deg, #ff4e50, #1e90ff);
-}
-
-#login {
-  max-width: 400px;
-  margin: 50px auto;
-  padding: 20px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  text-align: center;
-}
-
-#username {
-  width: 80%;
-  padding: 10px;
-  margin-bottom: 10px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-}
-
-.chat-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 20px;
+  padding: 0;
   height: 100vh;
+  background: linear-gradient(135deg, red, blue, white);
   display: flex;
-  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #050505;
+}
+
+/* Entry Screen and Chat Container get centered with max width and vertical scroll */
+#entryScreen, .chat-container {
+  width: 100%;
+  max-width: 500px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  padding: 30px 25px;
   box-sizing: border-box;
 }
 
-#messages {
-  flex: 1;
-  overflow-y: auto;
-  list-style: none;
-  padding: 0;
-  margin: 0;
+/* Logo row container */
+.logo-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+/* Entry logos */
+.entry-logo {
+  width: auto;
+  height: 100px;
+  border-radius: 12px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+#entryScreen {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 30px 25px;
+  width: 100%;
+  max-width: 500px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+  height: auto;
+  max-height: 95vh;
+  overflow-y: auto;
 }
 
-#messages li {
-  margin: 10px 0;
-  max-width: 70%;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1px solid #ccc;
-  word-wrap: break-word;
-  word-break: break-word;
+#entryScreen h2 {
+  margin-bottom: 25px;
+  text-align: center;
+  color: #333;
 }
 
-.my-message {
-  align-self: flex-end;
-  background: #dcf8c6;
-  border-bottom-right-radius: 0;
-  text-align: right;
-}
-
-.other-message {
-  align-self: flex-start;
-  background: #fff;
-  border-bottom-left-radius: 0;
-}
-
-.meta {
-  font-size: 0.75em;
-  color: gray;
-  margin-top: 5px;
-}
-
-.message-text {
-  font-size: 1em;
-}
-
-.message-img {
-  max-width: 100%;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  margin-bottom: 8px;
-}
-
-form {
+/* Wrap inputs and selects in a flex container */
+.input-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 10px;
-  align-items: center;
-  border-top: 2px solid #eee;
-  padding-top: 15px;
-  margin-top: 10px;
+  gap: 12px;
+  width: 100%;
+  justify-content: center;
 }
 
-#input {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 10px;
-  border: 2px solid #ccc;
-  border-radius: 10px;
+/* Make each input/select take roughly 48% of the row */
+.input-row input,
+.input-row select {
+  flex: 1 1 48%;
+  max-width: 48%;
+  margin: 4px 0;
+}
+
+#entryScreen input,
+#entryScreen select {
+  padding: 12px 15px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 90%;
+  max-width: 320px;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#entryScreen input:focus,
+#entryScreen select:focus {
+  border-color: #0084ff;
+  box-shadow: 0 0 5px rgba(0, 132, 255, 0.3);
   outline: none;
 }
 
-#input:disabled {
-  background: #f0f0f0;
-  cursor: not-allowed;
-}
-
-button {
-  padding: 10px 15px;
-  background: #4caf50;
+#enterChatBtn {
+  background-color: #0084ff;
   color: white;
   border: none;
-  border-radius: 8px;
+  padding: 14px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 25px;
   cursor: pointer;
-  flex-shrink: 0;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  width: 90%;
+  max-width: 280px;
+  margin-top: 15px;
+  box-shadow: 0 4px 10px rgba(0, 132, 255, 0.5);
 }
 
-#photo {
-  display: none;
+#enterChatBtn:hover {
+  background-color: #006bbf;
+  transform: scale(1.05);
+  box-shadow: 0 6px 14px rgba(0, 107, 191, 0.6);
 }
 
-.camera-button {
+/* Chat Container */
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 95vh;
+  overflow: hidden;
+  max-width: 500px;
+}
+
+/* Chat Header */
+.chat-header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: #ffffffcc;
-  color: #333;
-  font-size: 1.2em;
+  justify-content: space-between; /* hamburger far right */
+  gap: 8px;
+  padding: 12px 20px;
+  background-color: #0084ff;
+  color: white;
+  border-bottom: 2px solid #006bbf;
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 1.25rem;
+  user-select: none;
+  position: relative;
+}
+
+/* Header left container: DOLE logo + H3 + OSH */
+.chat-header .header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0; /* important for truncation */
+}
+
+/* DOLE logo */
+.chat-header .chat-logo.dole {
+  height: 42px;
+  width: 42px;
+  object-fit: contain;
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  cursor: pointer;
-  border: 2px solid #ccc;
-  transition: 0.3s;
+  background: white;
+  padding: 4px;
   flex-shrink: 0;
 }
 
-.camera-button:hover {
-  background: #eee;
+/* Title container with barangay name + OSH */
+.chat-header .title-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0; /* for ellipsis */
 }
 
-/* Image preview container */
-#preview-container {
-  position: relative;
-  margin-bottom: 10px;
-  max-width: 150px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
+/* Barangay name text */
+.chat-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-#image-preview {
-  width: 100%;
-  display: block;
+/* OSH logo */
+.chat-header .chat-logo.osh {
+  height: 32px;
+  width: 32px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: white;
+  padding: 2px;
+  flex-shrink: 0;
 }
 
-#remove-image {
+/* Hamburger menu button */
+.menu-btn {
+  font-size: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1;
+  color: white;
+  flex-shrink: 0;
+}
+
+/* Messages Area */
+.messages {
+  flex: 1 1 auto;
+  min-height: 300px;
+  overflow-y: auto;
+  padding: 12px 20px;
+  background: #f0f2f5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-behavior: smooth;
+  user-select: text;
+  border-radius: 0 0 10px 10px;
+}
+
+/* Message bubble container */
+.message {
+  display: flex;
+  max-width: 100%;
+  position: relative;
+  word-wrap: break-word;
+}
+
+/* Sender / Receiver */
+.sender { justify-content: flex-end; }
+.receiver { justify-content: flex-start; }
+
+/* Avatar */
+.avatar {
+  background-color: #ddd;
+  color: #555;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-weight: 600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.1rem;
+  user-select: none;
+  flex-shrink: 0;
+  margin-right: 10px;
+}
+
+/* Message text bubble */
+.message-text {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  font-size: 1rem;
+  line-height: 1.3;
+  color: #050505;
+  display: flex;
+  flex-direction: column;
+  word-break: break-word;
+  user-select: text;
+  position: relative;
+}
+.sender .message-text {
+  background: linear-gradient(145deg, #f0f0f0, #dcdcdc);
+  color: #333;
+  border-bottom-right-radius: 4px;
+}
+.receiver .message-text {
+  background: white;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+
+/* User info */
+.user-info {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 4px;
+  user-select: none;
+}
+
+/* Message text paragraph */
+.message-text p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* Images in messages - responsive */
+.message-text img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease;
+}
+.message-text img:hover {
+  border-color: #0084ff;
+}
+
+/* Timestamp */
+.timestamp {
+  font-size: 0.7rem;
+  color: #777;
+  margin-top: 6px;
+  align-self: flex-end;
+  user-select: none;
+}
+
+/* Input area */
+.input-area {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  border-top: 2px solid #ddd;
+  background-color: white;
+  gap: 8px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Hidden file input */
+#imageUpload { display: none; }
+
+/* Upload button */
+.upload-btn {
+  font-size: 24px;
+  cursor: pointer;
+  color: #0084ff;
+  transition: color 0.3s ease;
+}
+.upload-btn:hover { color: #006bbf; }
+
+/* Message input */
+#messageInput {
+  flex-grow: 1;
+  min-width: 0; /* important for flexbox */
+  padding: 10px 14px;
+  border-radius: 25px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+#messageInput:focus {
+  border-color: #0084ff;
+  outline: none;
+}
+
+/* Send button */
+.send-btn {
+  flex-shrink: 0;
+  background-color: #0084ff;
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.send-btn:hover { background-color: #006bbf; }
+
+/* Image preview */
+#imagePreviewContainer {
+  display: flex;
+  align-items: center;
+  max-width: 90px;
+  margin-right: 4px;
+  position: relative;
+}
+.image-preview {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  user-select: none;
+}
+.image-preview img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* Remove image button */
+.remove-image {
   position: absolute;
   top: 2px;
   right: 2px;
-  background: rgba(0,0,0,0.6);
-  border: none;
+  background-color: rgba(0,0,0,0.6);
   color: white;
-  font-size: 1.2em;
-  line-height: 1;
-  width: 24px;
-  height: 24px;
+  border: none;
   border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-weight: 900;
   cursor: pointer;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  line-height: 18px;
   padding: 0;
 }
 
+/* Image history modal */
+#imageHistoryModal {
+  position: fixed;
+  top: 0;
+  right: -300px;
+  width: 300px;
+  height: 100%;
+  background-color: white;
+  box-shadow: -2px 0 5px rgba(0,0,0,0.3);
+  overflow-y: auto;
+  z-index: 1000;
+  transition: right 0.3s ease-in-out;
+}
+#imageHistoryModal[aria-hidden="false"] { right: 0; }
+
+/* Overlay */
+#menuOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+}
+
+/* Image history content */
+#imageHistoryContent {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 16px;
+  padding: 12px;
+}
+
+#imageHistoryContent .history-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  width: 120px;
+  overflow: hidden;
+  border-radius: 12px;
+  position: relative;
+}
+
+#imageHistoryContent .history-item img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+#imageHistoryContent .history-item img:hover {
+  border-color: #0084ff;
+}
+
+/* Sender info container (name + location) below image */
+#imageHistoryContent .history-item .sender-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Sender name */
+#imageHistoryContent .history-item .sender-info .sender-name {
+  font-family: Tahoma, sans-serif;
+  font-weight: bold;
+  font-size: 0.8rem;
+  color: #333;
+  text-align: center;
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* Sender location */
+#imageHistoryContent .history-item .sender-info .sender-location {
+  font-family: Tahoma, sans-serif;
+  font-size: 0.7rem;
+  color: #666;
+  text-align: center;
+  line-height: 1.1;
+  margin: 0;
+}
+
+/* System messages in chat */
+.system-message .message-text {
+  background: #ffeaa7;
+  color: #333;
+  text-align: center;
+  font-style: italic;
+  border-radius: 12px;
+  max-width: 80%;
+  margin: 10px auto;
+}
+
+
+/* Responsive adjustments */
 @media (max-width: 768px) {
-  .chat-container {
-    padding: 15px;
-  }
-
-  #input {
-    font-size: 0.9em;
-  }
-
-  button {
-    font-size: 0.9em;
-    padding: 8px 12px;
-  }
-
-  .camera-button {
-    width: 36px;
-    height: 36px;
-    font-size: 1em;
-  }
-
-  #messages li {
-    max-width: 85%;
-  }
+  .message-text { max-width: 85%; }
+  .message-text img { max-width: 100%; height: auto; }
+  #imageHistoryModal { width: 80%; }
+  #imageHistoryContent .history-item { width: 100px; }
+  #imageHistoryContent .history-item img { height: 90px; }
+  #imageHistoryContent .history-item .sender-info .sender-name { font-size: 0.75rem; }
+  #imageHistoryContent .history-item .sender-info .sender-location { font-size: 0.65rem; }
+  .entry-logo { height: 80px; }
 }
 
 @media (max-width: 480px) {
-  .chat-container {
-    padding: 10px;
-  }
-
-  #input {
-    font-size: 0.85em;
-    padding: 8px;
-  }
-
-  button {
-    font-size: 0.85em;
-    padding: 7px 10px;
-  }
-
-  .camera-button {
-    width: 32px;
-    height: 32px;
-    font-size: 0.9em;
-  }
-
-  #messages li {
-    font-size: 0.9em;
-    max-width: 95%;
-  }
+  .logo-row { gap: 10px; }
+  .entry-logo { height: 60px; }
+  #entryScreen h2 { font-size: 1.15rem; margin-bottom: 18px; }
+  #enterChatBtn { font-size: 0.95rem; padding: 12px 0; }
+  .input-row input, .input-row select { flex: 1 1 100%; max-width: 100%; }
+  .chat-container { height: 100vh; border-radius: 0; }
+  .message-text { font-size: 0.95rem; }
+  #imageHistoryContent .history-item { width: 90px; }
+  #imageHistoryContent .history-item img { height: 80px; }
+  #imageHistoryContent .history-item .sender-info .sender-name { font-size: 0.7rem; }
+  #imageHistoryContent .history-item .sender-info .sender-location { font-size: 0.6rem; }
+  .input-area { gap: 6px; }
+  #imagePreviewContainer { max-width: 70px; margin-right: 4px; }
+  #messageInput { font-size: 1rem; }
 }

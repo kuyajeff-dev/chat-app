@@ -1,0 +1,137 @@
+/* Body with red-blue-white gradient */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, red, blue, white);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #050505;
+}
+
+/* Entry Screen */
+#entryScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 30px 25px;
+  width: 100%;
+  max-width: 400px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 15px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  box-sizing: border-box;
+  height: auto;
+  max-height: 95vh;
+  overflow-y: auto;
+}
+
+/* Logo row */
+.logo-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.entry-logo {
+  width: auto;
+  height: 100px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* Headings */
+#entryScreen h2 {
+  margin-bottom: 25px;
+  text-align: center;
+  color: #333;
+}
+
+/* Input row */
+.input-row {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  justify-content: center;
+}
+
+#entryScreen input {
+  padding: 12px 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 100%;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#entryScreen input:focus {
+  border-color: #0084ff;
+  box-shadow: 0 0 5px rgba(0, 132, 255, 0.3);
+  outline: none;
+}
+
+/* Buttons */
+#loginBtn, #verifyOtpBtn {
+  background-color: #0084ff;
+  color: white;
+  border: none;
+  padding: 14px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  width: 100%;
+  box-shadow: 0 4px 10px rgba(0, 132, 255, 0.5);
+  margin-top: 15px;
+}
+
+#loginBtn:hover, #verifyOtpBtn:hover {
+  background-color: #006bbf;
+  transform: scale(1.02);
+}
+
+/* Links */
+p a {
+  text-decoration: none;
+  color: #0084ff;
+}
+
+p a:hover {
+  color: #006bbf;
+}
+
+/* OTP input */
+#otpRow {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 15px;
+}
+
+#otpRow input {
+  width: 100%;
+  padding: 12px 15px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  .logo-row { gap: 10px; }
+  .entry-logo { height: 60px; }
+  #entryScreen h2 { font-size: 1.15rem; margin-bottom: 18px; }
+  #loginBtn, #verifyOtpBtn { font-size: 1rem; padding: 12px 0; }
+}

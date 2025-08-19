@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    .chat-head {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #4f46e5;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: 5px;
+      transition: transform 0.2s;
+      font-size: 12px;
+      text-align: center;
+    }
+    .chat-head:hover { transform: scale(1.1); }
+    .chat-popup {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 300px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+      display: none;
+      flex-direction: column;
+    }
+    .chat-popup-header {
+      padding: 10px;
+      background: #4f46e5;
+      color: white;
+      border-radius: 12px 12px 0 0;
+    }
+    .chat-popup-messages {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      max-height: 250px;
+    }
+    .chat-popup-input {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+    .chat-popup-input input {
+      flex: 1;
+      border: none;
+      padding: 10px;
+      outline: none;
+    }
+    .chat-popup-input button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Top Navbar -->
+  <div class="flex justify-between items-center bg-white shadow p-4">
+    <h1 class="text-2xl font-bold">Admin Dashboard</h1>
+    <div class="relative">
+      <button id="avatarBtn" class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
+        
+      </button>
+      <div id="avatarDropdown" class="hidden absolute right-0 mt-2 w-40 bg-white rounded shadow-lg">
+        <button onclick="logout()" class="w-full text-left px-4 py-2 hover:bg-gray-100">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Summary -->
+  <div class="p-6">
+    <div class="grid grid-cols-3 gap-4">
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h2 class="text-lg font-semibold">Active Users</h2>
+        <p id="activeUsers" class="text-2xl font-bold text-green-600">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h2 class="text-lg font-semibold">Inactive Users</h2>
+        <p id="inactiveUsers" class="text-2xl font-bold text-red-600">0</p>
+      </div>
+      <div class="bg-white p-6 rounded-lg shadow">
+        <h2 class="text-lg font-semibold">Total Users</h2>
+        <p id="totalUsers" class="text-2xl font-bold text-blue-600">0</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- User List + Contacts -->
+  <div class="p-6 grid grid-cols-4 gap-6">
+    <div class="col-span-3">
+      <h2 class="text-xl font-semibold mb-2">User List</h2>
+      <table class="w-full bg-white rounded-lg shadow overflow-hidden">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="p-2 text-left">Full Name</th>
+            <th class="p-2 text-left">Age</th>
+            <th class="p-2 text-left">Location</th>
+          </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+      </table>
+      <div class="flex justify-between items-center mt-4">
+        <button onclick="prevPage()" class="px-4 py-2 bg-gray-300 rounded">Prev</button>
+        <span id="pageIndicator"></span>
+        <button onclick="nextPage()" class="px-4 py-2 bg-gray-300 rounded">Next</button>
+      </div>
+    </div>
+
+    <!-- Contacts (Rooms) -->
+    <div class="col-span-1">
+      <h2 class="text-xl font-semibold mb-2">Contacts</h2>
+      <div class="bg-white rounded-lg shadow p-4 h-full overflow-y-auto">
+        <ul id="contactsList" class="space-y-2"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Chat Heads -->
+  <div class="fixed bottom-4 right-4 flex flex-col items-end" id="chatHeads"></div>
+
+  <!-- Chat Popup -->
+  <div class="chat-popup" id="chatPopup">
+    <div class="chat-popup-header">Chat Room: <span id="chatRoom"></span></div>
+    <div class="chat-popup-messages" id="chatMessages"></div>
+    <div class="chat-popup-input">
+      <input type="text" id="chatInput" placeholder="Type a message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+<script>
+  const socket = io();
+  let currentPage = 1;
+  const rowsPerPage = 10;
+  let totalPages = 1;
+
+  // --- FETCH STATS ---
+  async function fetchStats() {
+    const res = await fetch("/admin/stats");
+    const data = await res.json();
+    document.getElementById("activeUsers").textContent = data.active;
+    document.getElementById("inactiveUsers").textContent = data.inactive;
+    document.getElementById("totalUsers").textContent = data.total;
+  }
+
+  // --- FETCH USERS ---
+  async function fetchUsers() {
+    const res = await fetch(`/admin/users?page=${currentPage}&limit=${rowsPerPage}`);
+    const data = await res.json();
+    totalPages = data.totalPages;
+    const tbody = document.getElementById("userTable");
+    tbody.innerHTML = "";
+    data.users.forEach(u => {
+      tbody.innerHTML += `<tr>
+        <td class="p-2">${u.fullname}</td>
+        <td class="p-2">${u.age}</td>
+        <td class="p-2">${u.location}</td>
+      </tr>`;
+    });
+    document.getElementById("pageIndicator").textContent =
+      `Page ${currentPage} of ${totalPages}`;
+  }
+
+  // --- FETCH ROOMS ---
+  async function fetchRooms() {
+    const res = await fetch("/admin/rooms");
+    const rooms = await res.json();
+    const list = document.getElementById("contactsList");
+    const heads = document.getElementById("chatHeads");
+    list.innerHTML = "";
+    heads.innerHTML = "";
+
+    rooms.forEach(room => {
+      const roomName = room.name;
+
+      // Contacts list
+      const li = document.createElement("li");
+      li.className = "p-2 bg-gray-100 rounded cursor-pointer hover:bg-blue-100";
+      li.textContent = roomName;
+      li.onclick = () => openChat(roomName);
+      list.appendChild(li);
+
+      // Floating chat heads
+      const div = document.createElement("div");
+      div.className = "chat-head";
+      div.textContent = roomName;
+      div.onclick = () => openChat(roomName);
+      heads.appendChild(div);
+    });
+  }
+
+  // --- OPEN CHAT ---
+  function openChat(roomName) {
+    document.getElementById("chatRoom").textContent = roomName;
+    document.getElementById("chatMessages").innerHTML = "";
+
+    // Join Socket.io room
+    socket.emit("join room", roomName, { username: "Admin" });
+
+    // Request chat history
+    socket.emit("request chat history", roomName);
+
+    document.getElementById("chatPopup").style.display = "flex";
+  }
+
+  // --- SEND MESSAGE ---
+  function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    const roomName = document.getElementById("chatRoom").textContent;
+    const messageData = {
+      username: "Admin",   // or pull from localStorage
+      age: null,
+      location: null,
+      room: roomName,
+      message: msg,
+      file: null
+    };
+
+    socket.emit("chat message", messageData);
+    input.value = "";
+  }
+
+  // --- SOCKET.IO LISTENERS ---
+  socket.on("chat history", messages => {
+    const chatDiv = document.getElementById("chatMessages");
+    chatDiv.innerHTML = "";
+    messages.forEach(msg => {
+      const div = document.createElement("div");
+      div.textContent = `${msg.username}: ${msg.message}`;
+      div.className = "p-2 bg-gray-200 rounded my-1";
+      chatDiv.appendChild(div);
+    });
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+  });
+
+  socket.on("chat message", msg => {
+    const chatDiv = document.getElementById("chatMessages");
+    const div = document.createElement("div");
+    div.textContent = `${msg.username}: ${msg.message}`;
+    div.className = "p-2 bg-gray-200 rounded my-1";
+    chatDiv.appendChild(div);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+  });
+
+  // --- LOGOUT ---
+  function logout() {
+    fetch("/admin/logout", { method: "GET" });
+    localStorage.removeItem("isLoggedIn");
+    window.location.href = "./admin.html";
+  }
+
+  // --- CHECK LOGIN ---
+  function checkLogin() {
+    if (!localStorage.getItem("isLoggedIn")) {
+      window.location.href = "./admin.html";
+    }
+  }
+
+  // --- AVATAR ---
+  function getInitials(name) {
+    return name
+      .split(" ")
+      .map(word => word[0].toUpperCase())
+      .slice(0, 2)
+      .join("");
+  }
+
+  function setAvatarInitial() {
+    const fullName = localStorage.getItem("userFullName") || "Admin User";
+    document.getElementById("avatarBtn").textContent = getInitials(fullName);
+  }
+
+  // --- PAGINATION ---
+  function nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      fetchUsers();
+    }
+  }
+
+  function prevPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      fetchUsers();
+    }
+  }
+
+  // --- AVATAR DROPDOWN ---
+  document.getElementById("avatarBtn").addEventListener("click", () => {
+    document.getElementById("avatarDropdown").classList.toggle("hidden");
+  });
+
+  // --- INIT ---
+  checkLogin();
+  fetchStats();
+  fetchUsers();
+  fetchRooms();
+  setAvatarInitial();
+</script>
+
+</body>
+</html>

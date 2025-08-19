@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Admin Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family: Arial, sans-serif; background:#f4f6f8; display:flex; justify-content:center; align-items:center; min-height:100vh; }
+.container { background:#fff; padding:30px 40px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,0.1); width:100%; max-width:400px; min-height:420px; position:relative; overflow:hidden; }
+h2 { text-align:center; margin-bottom:20px; color:#333; }
+h3 { margin-bottom:15px; color:#555; }
+input { width:100%; padding:12px 15px; margin-bottom:15px; border:1px solid #ccc; border-radius:6px; font-size:14px; }
+input:focus { border-color:#007bff; outline:none; box-shadow:0 0 5px rgba(0,123,255,0.3);}
+button { width:100%; padding:12px; background:#007bff; color:#fff; border:none; border-radius:6px; font-size:16px; cursor:pointer; transition:all 0.2s;}
+button:hover { background:#0056b3; }
+p { text-align:center; font-size:14px; margin-top:10px; color:#555; }
+a { color:#007bff; text-decoration:none; }
+a:hover { text-decoration:underline; }
+.form-card { display:none; }
+.form-card.active { display:block; }
+.otp-progress { height:5px; background:#007bff; border-radius:3px; margin-bottom:15px; width:100%; transform-origin:left; transition: width 1s linear;}
+@media(max-width:480px){ .container { padding:20px; } input,button{ font-size:14px; padding:10px; } }
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Admin Portal</h2>
+
+<div id="registerForm" class="form-card active">
+  <h3>Register</h3>
+  <input id="regFullname" placeholder="Full Name">
+  <input id="regUsername" placeholder="Username">
+  <input id="regEmail" type="email" placeholder="Email">
+  <input id="regPassword" type="password" placeholder="Password">
+  <button onclick="register()">Register</button>
+  <p>Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<div id="loginForm" class="form-card">
+  <h3>Login</h3>
+  <input id="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p>Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
+</div>
+
+<div id="otpForm" class="form-card">
+  <h3>Verify OTP</h3>
+  <div class="otp-progress" id="otpProgress"></div>
+  <input id="otp_code" placeholder="Enter OTP">
+  <button onclick="verifyOTP()">Verify OTP</button>
+  <p id="otpTimerText">OTP expires in <span id="otpTimer">600</span> seconds</p>
+</div>
+</div>
+
+<script>
+const registerForm=document.getElementById('registerForm');
+const loginForm=document.getElementById('loginForm');
+const otpForm=document.getElementById('otpForm');
+const otpProgress=document.getElementById('otpProgress');
+const otpTimer=document.getElementById('otpTimer');
+let countdownInterval;
+
+// Page transitions
+function showRegister(){ registerForm.classList.add('active'); loginForm.classList.remove('active'); otpForm.classList.remove('active'); clearInterval(countdownInterval);}
+function showLogin(){ registerForm.classList.remove('active'); loginForm.classList.add('active'); otpForm.classList.remove('active'); clearInterval(countdownInterval);}
+function showOTP(){ registerForm.classList.remove('active'); loginForm.classList.remove('active'); otpForm.classList.add('active'); startOTPTimer();}
+
+// OTP timer + progress bar
+function startOTPTimer(){
+  let timeLeft=300; otpTimer.textContent=timeLeft; otpProgress.style.width='100%'; clearInterval(countdownInterval);
+  countdownInterval=setInterval(()=>{
+    timeLeft--; otpTimer.textContent=timeLeft; otpProgress.style.width=(timeLeft/60*100)+'%';
+    if(timeLeft<=0){ 
+      clearInterval(countdownInterval); 
+      Swal.fire('OTP Expired','Please login again.','error');
+      showLogin();
+    }
+  },1000);
+}
+
+// SweetAlert2 Toast helper
+function showToast(msg, type="info") {
+  Swal.fire({
+    toast:true,
+    position:'top-end',
+    icon:type,
+    title:msg,
+    showConfirmButton:false,
+    timer:3000,
+    timerProgressBar:true
+  });
+}
+
+// Register
+async function register(){
+  const fullname=document.getElementById('regFullname').value.trim();
+  const username=document.getElementById('regUsername').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const password=document.getElementById('regPassword').value.trim();
+
+  if(!fullname || !username || !email || !password){
+    showToast('All fields required','warning'); return;
+  }
+
+  const res=await fetch('/admin/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fullname,username,email,password})});
+  const data=await res.json(); 
+  if(res.ok){ 
+    Swal.fire('Success', data.message, 'success');
+    showLogin();
+  } else { 
+    Swal.fire('Error', data.message, 'error');
+  }
+}
+
+// Login
+async function login() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+
+  if (!email || !password) {
+    showToast('Please fill all fields', 'warning');
+    return;
+  }
+
+  const res = await fetch('/admin/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: "include",   // ✅ keep session cookie
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+  if (res.ok) {
+    Swal.fire('OTP Sent', data.message, 'success');
+    showOTP();
+  } else {
+    Swal.fire('Error', data.message, 'error');
+  }
+}
+
+// Verify OTP
+async function verifyOTP() {
+  const otp_code = document.getElementById('otp_code').value.trim();
+  if (!otp_code) {
+    showToast('Enter OTP','warning'); 
+    return;
+  }
+
+  const res = await fetch('/admin/verify-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: "include",   // ✅ keep session cookie
+    body: JSON.stringify({ otp_code }) // ✅ only OTP, session holds user ID
+  });
+
+  const data = await res.json();
+  if (res.ok) {
+    // ✅ Save login flag so refresh doesn't log out
+    localStorage.setItem("isLoggedIn", "true");
+    Swal.fire('Success', data.message, 'success').then(() => {
+      window.location.href = '/admin/dashboard';
+    });
+  } else {
+    Swal.fire('Error', data.message, 'error');
+  }
+}
+</script>
+</body>
+</html>
